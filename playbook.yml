@@ -1,0 +1,36 @@
+- name: Deploy NodeJS App
+  hosts: aws
+  become: yes
+
+  tasks:
+
+  - name: Update packages
+    yum:
+      name: "*"
+      state: latest
+
+  - name: Install Git
+    yum:
+      name: git
+      state: present
+
+  - name: Install NodeJS
+    shell: |
+      curl -sL https://rpm.nodesource.com/setup_16.x | bash -
+      yum install nodejs -y
+
+  - name: Clone Repository
+    git:
+      repo: "https://github.com/Aadu949/Aditya-project.git"
+      dest: "/home/ec2-user/node-app"
+
+  - name: Install npm packages
+    command:
+      cmd: npm install
+      chdir: /home/ec2-user/node-app
+
+  - name: Start App
+    shell: |
+      nohup npm start &
+    args:
+      chdir: /home/ec2-user/node-app
